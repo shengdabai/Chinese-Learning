@@ -1,88 +1,48 @@
-# Chinese-Learning
+# Chinese Learning — AI Mandarin Tutor
 
-AI Mandarin tutor: topic-based vocabulary, voice conversation practice, and graded learning reports in 24 native languages.
+Practice Mandarin around a topic you choose. The tutor generates a vocabulary list, runs a conversation, and produces a learning report. The React frontend offers speech recognition and playback when the browser supports them; the FastAPI backend handles model requests and session data.
 
-## Business Context
+## Preview the interface without a model key
 
-- **Category:** education product
-- **Audience:** learners, teachers, parents, and education operators who need a clearer learning or exam-prep workflow.
-- **Repository status:** Private/internal repository. Treat it as an internal work asset unless the owner explicitly decides to publish it.
-- **Topics:** ai, chinese-learning, fastapi, language-learning, mandarin, openai, python, react
-
-## What This Project Is For
-
-- AI Mandarin tutor: topic-based vocabulary, voice conversation practice, and graded learning reports in 24 native languages.
-- Give users a concrete learning workflow instead of a loose collection of content.
-- Make practice, feedback, review, or recommendation steps easier to repeat.
-
-## Where It Fits
-
-This repository supports productized learning workflows: diagnostic input, guided practice, review loops, and clearer handoff between learner, teacher, and software.
-
-## Technical Overview
-
-- **Primary language:** Python
-- **Detected stack:** Python, Node.js, Python dependencies, Docker, React, Tailwind CSS
-- **Default branch:** `main`
-- **Visibility:** `PRIVATE`
-- **License:** Private/internal terms
-
-## Repository Map
-
-- `backend`
-- `frontend`
-- `scripts`
-- `tests`
-- `.devcontainer`
-- `.dockerignore`
-- `.emergent`
-- `.env.example`
-- `Dockerfile`
-- `README.md`
-- `SECURITY.md`
-- `backend_test.py`
-
-## Quick Start
-
-Use the commands that match the current project state:
+Use Node.js 24. From the repository root:
 
 ```bash
 cd frontend
-npm ci --registry=https://registry.npmjs.org
-npm start
-npm run build
-npm test
+npm ci
+npm start -- --host 127.0.0.1 --strictPort
 ```
 
-| Command | Purpose |
-|---|---|
-| `npm ci --registry=https://registry.npmjs.org` | Install frontend dependencies from `frontend/`. |
-| `npm start` | Start the Vite development server. |
-| `npm run build` | Build the frontend with Vite. |
-| `npm test` | Run the focused frontend regression tests. |
+Open [http://localhost:3000](http://localhost:3000) in a fresh browser profile to preview the welcome screen. Without the backend, the language list will not load, so a first-time visitor cannot continue to topic practice. Vocabulary generation, dialogue, and reports require the backend.
 
-## Operating Notes
+## Run the tutor with a local backend
 
-- Keep real credentials out of the repository. Use local environment files, GitHub repository secrets, or the deployment platform secret manager.
-- If a `.env.example` file exists, treat it as documentation only; never commit filled-in `.env` files.
-- Before publishing screenshots, demos, or client examples, remove private names, internal paths, account IDs, and API endpoints.
-- The `Repository Hygiene` workflow is a lightweight guardrail, not a replacement for product-specific tests.
+In a separate terminal at the repository root, use Python 3.11 and install the backend requirements:
 
-## Delivery Checklist
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+```
 
-- [ ] README describes the user, business outcome, and operating boundary.
-- [ ] Setup or preview commands are current and do not rely on private machine state.
-- [ ] No real secrets, private user data, or machine-local state are tracked.
-- [ ] Screenshots, demos, or sample outputs are safe to share publicly when the repository is public.
-- [ ] Product-specific tests or smoke checks are documented before production use.
+Set `OPENAI_API_KEY` in the backend process environment using your local secret manager. For a full session, point `MONGO_URL` and `DB_NAME` at a disposable local MongoDB database. The app tests write access and falls back to process memory for session data when the database is unavailable. Do not point a preview at a production database.
 
-## Roadmap
+```bash
+python -m uvicorn backend.server:app --host 127.0.0.1 --port 8001
+```
 
-- Tighten the fastest path from clone to useful demo.
-- Add project-specific screenshots, sample outputs, or a short walkthrough where useful.
-- Promote repeated manual steps into scripts, tests, or documented workflows.
-- Keep security, privacy, and licensing boundaries explicit as the project evolves.
+The development frontend defaults to `http://localhost:8001`. The `/api/health` and `/api/languages` routes are read-only checks after startup. To try the tutor, choose a support language and a nonsensitive topic such as ordering tea, then generate vocabulary and type a short reply. Ending the session requests a report. These actions can call OpenAI and incur charges. A microphone is optional for text practice.
 
-## Maintainer Notes
+## Source and checks
 
-Maintained by [Tony Sheng](https://github.com/shengdabai). This README is written as a business-facing handoff: it should help a future collaborator, client, or reviewer understand why the repository exists, how to inspect it, and what must be true before it is reused or shipped.
+| Maintainer task | Start here |
+| --- | --- |
+| Tutor screens and browser speech features | [`frontend/src/App.jsx`](frontend/src/App.jsx) and [`frontend/src/`](frontend/src/) |
+| Development server and API origin | [`frontend/vite.config.mjs`](frontend/vite.config.mjs) and [`frontend/src/api-base-url.mjs`](frontend/src/api-base-url.mjs) |
+| Vocabulary, conversation, reports, and storage | [`backend/server.py`](backend/server.py) |
+| Backend regression tests | [`tests/test_backend.py`](tests/test_backend.py) |
+
+Run `npm test` and `npm run build` from `frontend/`. With backend dependencies installed, run `python -m unittest tests.test_backend` from the repository root. The backend tests mock model requests and database operations. These checks do not verify live model output or browser microphone behavior.
+
+## Data and license
+
+The backend sends topic, dialogue, and report inputs to OpenAI. MongoDB can store sessions and progress; memory fallback is not durable. The browser stores the selected language locally. Speech recognition and playback use browser APIs, and recognition processing depends on browser and platform settings. Use synthetic text for testing and keep the model key on the backend. See [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
